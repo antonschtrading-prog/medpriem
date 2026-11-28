@@ -12,13 +12,23 @@ permissions:
 jobs:
   profile:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 35
     strategy:
       fail-fast: true
       matrix:
-        browser: [webkit]
-        seconds: [37]
-        repeat: [1]
+        include:
+          - browser: webkit
+            seconds: 37
+            repeat: 2
+          - browser: webkit
+            seconds: 37
+            repeat: 3
+          - browser: webkit
+            seconds: 180
+            repeat: 1
+          - browser: webkit
+            seconds: 600
+            repeat: 1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,9 +50,9 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
           FORCE_REVIEW: '1'
-          PROFILE_BUDGET_MS: '480000'
+          PROFILE_BUDGET_MS: ${{ matrix.seconds == 37 && '480000' || '1800000' }}
       - uses: actions/upload-artifact@v4
         with:
-          name: wasm-only-${{ matrix.repeat }}
+          name: wasm-only-${{ matrix.seconds }}-${{ matrix.repeat }}
           path: candidate-${{ matrix.browser }}.json
           retention-days: 7
