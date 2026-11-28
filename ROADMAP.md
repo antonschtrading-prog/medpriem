@@ -57,3 +57,5 @@ Parallel lab: run five models on the same public 37-second excerpt in independen
 - 1.5: integrate existing protocol editor with transcription, manual doctor/patient roles, source-linked drafts, TXT/JSON and later DOCX. Final privacy review and user validation; no automatic clinical conclusions or identifiable patient recordings before audit.
 
 1.2.1: verify integration gate in both browser engines, actual punctuation, preserved raw words and checkpoint, numeric speaker hint, manual roles, valid DOCX, no observed network payload, staged Pages paths. Merge release only after PASS and verify Pages. Then test on physical iPhone/Mac and reference quality. 1.3 optimization remains lab-only.
+
+29.11.2026 cycle: 1) confirm WASM-only short repetitions/180/600s; 2) dedicated lab audio pipeline; 3) strict extraction of spoken numbers, units, analyte aliases, disagreement flags; 4) generic evidence-linked template contract; 5) browser integration and regression. Next actual audio lab fixtures and source-linked template rendering once user supplies files, separate checkpoint slots, actual-device checks. No streaming or Hybrid work.
