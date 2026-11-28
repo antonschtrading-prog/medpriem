@@ -12,3 +12,7 @@ export const saveCheckpoint=report=>transaction('readwrite',s=>s.put(report,slot
 export async function clearCheckpoint(mode='consultation'){await migrateLegacyLabs();return transaction('readwrite',s=>s.delete(slot(mode)));}
 export async function fingerprint(buffer){const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',buffer));return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');}
 export function matchesFile(report,hash){return report?.schema===1&&report.fileHash===hash;}
+
+export const loadLabReview=()=>transaction('readonly',s=>s.get('labs-review'));
+export const saveLabReview=data=>transaction('readwrite',s=>s.put(data,'labs-review'));
+export const clearLabReview=()=>transaction('readwrite',s=>s.delete('labs-review'));
