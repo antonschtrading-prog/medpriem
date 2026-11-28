@@ -40,7 +40,7 @@ async function launch(){
  if(abort||!$('consent').checked||!$('audio').files.length)return;
  abort=new AbortController();const signal=abort.signal;let matched=false;actions();
  try{
-  report=await loadCheckpoint()??null;const f=$('audio').files[0],bytes=await f.arrayBuffer(),hash=await fingerprint(bytes);
+  report=await loadCheckpoint(mode)??null;const f=$('audio').files[0],bytes=await f.arrayBuffer(),hash=await fingerprint(bytes);
   if(report&&((report.mode??'consultation')!==mode)){status('Сохранена запись другого режима. Скачайте JSON и удалите её явно перед сменой режима.');return;}
   if(report&&report.fileHash!==hash){status('Другой файл. Удалите сохранённое испытание явно или выберите исходную запись.');return;}
   if(report?.status==='complete'){status('Расшифровка уже завершена.');return;}
@@ -65,7 +65,7 @@ $('audio').onchange=()=>{if(url)URL.revokeObjectURL(url);url=$('audio').files.le
 $('consent').onchange=actions;
 $('start').onclick=async()=>{if(abort)return;try{if(navigator.locks){await navigator.locks.request('medpriem-adaptive-v12',{ifAvailable:true},async lock=>{if(lock)await launch();else status('Обработка уже идёт в другой вкладке.');});}else await launch();}catch(e){status(e.message);}};
 $('stop').onclick=()=>abort?.abort();
-$('reset').onclick=async()=>{if(abort||!confirm('Удалить сохранённую расшифровку?'))return;try{const clear=async()=>{await clearCheckpoint();report=null;$('storage').textContent='Удалено';status('Выберите запись.');render();};if(navigator.locks)await navigator.locks.request('medpriem-adaptive-v12',{ifAvailable:true},async lock=>{if(lock)await clear();else status('Другая вкладка обрабатывает запись.');});else await clear();}catch(e){status(e.message);}};
-$('txt').onclick=()=>downloadText((report.status==='complete'?'':'НЕПОЛНАЯ ОБРАБОТКА\n\n')+displayTranscript(report),cleanFilename(report.file)+'_dialogue.txt');
-$('json').onclick=()=>downloadText(JSON.stringify(report,null,2),cleanFilename(report.file)+'_v12.json');
-(async()=>{try{report=await loadCheckpoint()??null;ready=true;if(report){status((report.mode??'consultation')!==mode?'Сохранена запись другого режима. Скачайте JSON и удалите её явно перед сменой режима.':'Сохранённая расшифровка восстановлена. Для продолжения выберите тот же файл.');$('storage').textContent='Восстановлено '+report.rows.length+' фрагментов';}else status('Выберите аудиозапись.');try{await navigator.storage?.persist?.();}catch{}}catch(e){status('Локальное хранилище недоступно: '+e.message);}render();})();
+$('reset').onclick=async()=>{if(abort||!confirm('Удалить сохранённую расшифровку?'))return;try{const clear=async()=>{await clearCheckpoint(mode);report=null;$('storage').textContent='Удалено';status('Выберите запись.');render();};if(navigator.locks)await navigator.locks.request('medpriem-adaptive-v12',{ifAvailable:true},async lock=>{if(lock)await clear();else status('Другая вкладка обрабатывает запись.');});else await clear();}catch(e){status(e.message);}};
+$('txt').onclick=()=>downloadText((report.status==='complete'?'':'НЕПОЛНАЯ ОБРАБОТКА\n\n')+displayTranscript(report),cleanFilename(report.file)+(mode==='labs'?'_labs.txt':'_dialogue.txt'));
+$('json').onclick=()=>downloadText(JSON.stringify(report,null,2),cleanFilename(report.file)+(mode==='labs'?'_labs.json':'_v12.json'));
+(async()=>{try{report=await loadCheckpoint(mode)??null;ready=true;if(report){status((report.mode??'consultation')!==mode?'Сохранена запись другого режима. Скачайте JSON и удалите её явно перед сменой режима.':'Сохранённая расшифровка восстановлена. Для продолжения выберите тот же файл.');$('storage').textContent='Восстановлено '+report.rows.length+' фрагментов';}else status('Выберите аудиозапись.');try{await navigator.storage?.persist?.();}catch{}}catch(e){status('Локальное хранилище недоступно: '+e.message);}render();})();
