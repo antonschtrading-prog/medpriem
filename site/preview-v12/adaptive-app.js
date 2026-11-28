@@ -12,7 +12,7 @@ if(mode==='labs'){document.title='МедПриём — анализы';document.
 
 const status=t=>{$('status').textContent=t;};
 const policy=runtimePolicy({isolated:crossOriginIsolated,cores:navigator.hardwareConcurrency,memory:navigator.deviceMemory});
-function actions(){const busy=!!abort;$('start').disabled=!ready||busy||!$('audio').files.length||!$('consent').checked||report?.status==='complete'||(report&&((report.mode??'consultation')!==mode));$('start').textContent=report?'Продолжить':'Начать расшифровку';$('stop').disabled=!busy;$('reset').disabled=!ready||busy||!report;$('audio').disabled=busy;$('consent').disabled=busy;$('txt').disabled=!report?.rows?.length;$('json').disabled=!report;}
+function actions(){const busy=!!abort;$('start').disabled=!ready||busy||!$('audio').files.length||!$('consent').checked||report?.status==='complete'||!!(report&&((report.mode??'consultation')!==mode));$('start').textContent=report?'Продолжить':'Начать расшифровку';$('stop').disabled=!busy;$('reset').disabled=!ready||busy||!report;$('audio').disabled=busy;$('consent').disabled=busy;$('txt').disabled=!report?.rows?.length;$('json').disabled=!report;}
 function render(){
  $('result').value=report?displayTranscript(report):'';
  $('metrics').textContent=report?Object.entries(report.timing??{}).map(([k,v])=>k+': '+(v/1000).toFixed(1)+' с').join(' · ')+' · WASM '+policy.threads+' поток(а)':'';
