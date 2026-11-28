@@ -41,3 +41,6 @@ Cross-device one-button candidate, GigaAM RNNT primary, bounded E2E RNNT review;
 
 ## 1.2.1 preview
 Approved separate release: preserve 1.2 acoustic engine and checkpoint schema, add postprocessing page with optional pinned local punctuation, medical disagreement flags, evidence-linked protocol editor, manual roles and local DOCX. No overwrite of source checkpoint. No experimental 1.3 acceleration or runtime changes. Only de-identified/public data, not for clinical use.
+
+## Next primary-app cycle: templates and laboratory audio
+User approved audio files only; streaming dictation deferred. Separate labs mode uses same ASR, full second pass and no speaker diarization. Extract explicit analyte/value/unit candidates, preserve source and alternate, require confirmation. Generic evidence-linked template field contract; actual Word layout and field mappings await user templates. No guessing missing data or clinical interpretation.
