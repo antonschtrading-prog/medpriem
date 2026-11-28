@@ -1,6 +1,6 @@
 // Conservative extraction of dictated lab values. No inferred units, ranges or diagnoses.
-const aliases={hemoglobin:['гемоглобин','hgb','hb'],erythrocytes:['эритроциты','rbc'],leukocytes:['лейкоциты','wbc'],platelets:['тромбоциты','plt'],glucose:['глюкоза'],creatinine:['креатинин'],urea:['мочевина'],alt:['алт','аланинаминотрансфераза'],ast:['аст','аспартатаминотрансфераза'],bilirubin:['билирубин общий','общий билирубин'],cholesterol:['холестерин общий','общий холестерин'],tsh:['ттг','тиреотропный гормон'],crp:['с реактивный белок','с-реактивный белок','срб']};
-const names={hemoglobin:'Гемоглобин',erythrocytes:'Эритроциты',leukocytes:'Лейкоциты',platelets:'Тромбоциты',glucose:'Глюкоза',creatinine:'Креатинин',urea:'Мочевина',alt:'АЛТ',ast:'АСТ',bilirubin:'Билирубин общий',cholesterol:'Холестерин общий',tsh:'ТТГ',crp:'С-реактивный белок'};
+const aliases={hemoglobin:['гемоглобин','hgb','hb'],erythrocytes:['эритроциты','rbc'],leukocytes:['лейкоциты','wbc'],platelets:['тромбоциты','plt'],glucose:['глюкоза'],creatinine:['креатинин'],urea:['мочевина'],alt:['алт','аланинаминотрансфераза'],ast:['аст','аспартатаминотрансфераза'],bilirubin:['билирубин общий','общий билирубин'],cholesterol:['холестерин общий','общий холестерин'],tsh:['ттг','тиреотропный гормон'],crp:['с реактивный белок','с-реактивный белок','срб'],hematocrit:['гематокрит','hct'],mcv:['средний объем эритроцита','mcv'],ferritin:['ферритин'],iron:['сывороточное железо','железо'],hba1c:['гликированный гемоглобин','hba1c'],ldl:['лпнп','холестерин лпнп'],hdl:['лпвп','холестерин лпвп'],triglycerides:['триглицериды'],potassium:['калий'],sodium:['натрий'],calcium:['кальций общий','общий кальций'],albumin:['альбумин'],protein:['общий белок','белок общий'],esr:['соэ','скорость оседания эритроцитов']};
+const names={hemoglobin:'Гемоглобин',erythrocytes:'Эритроциты',leukocytes:'Лейкоциты',platelets:'Тромбоциты',glucose:'Глюкоза',creatinine:'Креатинин',urea:'Мочевина',alt:'АЛТ',ast:'АСТ',bilirubin:'Билирубин общий',cholesterol:'Холестерин общий',tsh:'ТТГ',crp:'С-реактивный белок',hematocrit:'Гематокрит',mcv:'MCV',ferritin:'Ферритин',iron:'Железо',hba1c:'Гликированный гемоглобин',ldl:'ЛПНП',hdl:'ЛПВП',triglycerides:'Триглицериды',potassium:'Калий',sodium:'Натрий',calcium:'Кальций общий',albumin:'Альбумин',protein:'Общий белок',esr:'СОЭ'};
 const small={ноль:0,один:1,одна:1,одно:1,два:2,две:2,три:3,четыре:4,пять:5,шесть:6,семь:7,восемь:8,девять:9,десять:10,одиннадцать:11,двенадцать:12,тринадцать:13,четырнадцать:14,пятнадцать:15,шестнадцать:16,семнадцать:17,восемнадцать:18,девятнадцать:19};
 const tens={двадцать:20,тридцать:30,сорок:40,пятьдесят:50,шестьдесят:60,семьдесят:70,восемьдесят:80,девяносто:90};
 const hundreds={сто:100,двести:200,триста:300,четыреста:400,пятьсот:500,шестьсот:600,семьсот:700,восемьсот:800,девятьсот:900};
@@ -26,7 +26,7 @@ export function parseNumber(raw){
  if(frac.length===1&&/^\d{1,8}$/u.test(frac[0]))return whole+'.'+frac[0];
  return null;
 }
-const units=[['ммоль/л',/^(?:ммоль\s*\/\s*л|миллимол(?:ь|я|ей) на литр)\s*$/u],['мкмоль/л',/^(?:мкмоль\s*\/\s*л|микромол(?:ь|я|ей) на литр)\s*$/u],['г/л',/^(?:г\s*\/\s*л|грамм(?:а|ов)? на литр)\s*$/u],['мг/л',/^(?:мг\s*\/\s*л|миллиграмм(?:а|ов)? на литр)\s*$/u],['ед/л',/^(?:ед\s*\/\s*л|единиц(?:а|ы)? на литр)\s*$/u],['мЕд/л',/^(?:мед\s*\/\s*л|миллиединиц(?:а|ы)? на литр)\s*$/u],['%',/^(?:%|процент(?:а|ов)?)\s*$/u],['10^9/л',/^10\s*\^\s*9\s*\/\s*л$/u],['10^12/л',/^10\s*\^\s*12\s*\/\s*л$/u]];
+const units=[['фл',/^(?:фл|фемтолитр(?:а|ов)?)$/u],['нг/мл',/^(?:нг\s*\/\s*мл|нанограмм(?:а|ов)? на миллилитр)$/u],['мм/ч',/^(?:мм\s*\/\s*ч|миллиметр(?:а|ов)? в час)$/u],['ммоль/л',/^(?:ммоль\s*\/\s*л|миллимол(?:ь|я|ей) на литр)\s*$/u],['мкмоль/л',/^(?:мкмоль\s*\/\s*л|микромол(?:ь|я|ей) на литр)\s*$/u],['г/л',/^(?:г\s*\/\s*л|грамм(?:а|ов)? на литр)\s*$/u],['мг/л',/^(?:мг\s*\/\s*л|миллиграмм(?:а|ов)? на литр)\s*$/u],['ед/л',/^(?:ед\s*\/\s*л|единиц(?:а|ы)? на литр)\s*$/u],['мЕд/л',/^(?:мед\s*\/\s*л|миллиединиц(?:а|ы)? на литр)\s*$/u],['%',/^(?:%|процент(?:а|ов)?)\s*$/u],['10^9/л',/^10\s*\^\s*9\s*\/\s*л$/u],['10^12/л',/^10\s*\^\s*12\s*\/\s*л$/u]];
 const escaped=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const dict=Object.entries(aliases).flatMap(([id,aa])=>aa.map(alias=>({id,alias}))).sort((a,b)=>b.alias.length-a.alias.length);
 const re=new RegExp('(?<![\\p{L}\\p{N}])(?:'+dict.map(x=>escaped(x.alias)).join('|')+')(?![\\p{L}\\p{N}])','giu');
@@ -50,7 +50,8 @@ export function extractLabs(rows){
  for(const [index,row] of rows.entries()){
   if(typeof row.text!=='string'||!Number.isFinite(row.startSeconds)||!Number.isFinite(row.endSeconds)||row.endSeconds<=row.startSeconds||row.startSeconds<0)throw Error('Invalid source row');
   const alt=row.review?.status==='compared'&&typeof row.review.alternate==='string'?extractRow(row.review.alternate):[];
-  for(const p of extractRow(row.text)){
+  const primary=extractRow(row.text);
+  for(const p of primary){
    const same=alt.filter(a=>a.analyte===p.analyte);const flags=[];
    if(p.value===null)flags.push('value-unparsed');if(!p.unit)flags.push('unit-unconfirmed');
    if(row.review?.status!=='compared')flags.push('second-pass-missing');
@@ -58,6 +59,7 @@ export function extractLabs(rows){
    if(row.suspicious||row.boundaryReview)flags.push('source-uncertain');
    result.push({...p,id:'r'+index+'-'+p.offset,sourceIndex:index,startSeconds:row.startSeconds,endSeconds:row.endSeconds,sourceText:row.text,alternate:row.review?.alternate??null,flags,confirmed:false});
   }
+  for(const p of alt.filter(a=>!primary.some(b=>b.analyte===a.analyte))){result.push({...p,value:null,unit:null,id:'r'+index+'-alt-'+p.offset,sourceIndex:index,startSeconds:row.startSeconds,endSeconds:row.endSeconds,sourceText:row.text,alternate:row.review.alternate,flags:['alternate-only','value-unparsed','unit-unconfirmed'],confirmed:false});}
  }
  for(const p of result)if(result.filter(x=>x.analyte===p.analyte).length>1)p.flags.push('duplicate-analyte');
  return result;
