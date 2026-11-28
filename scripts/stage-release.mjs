@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 const target=process.argv[2]||'publish';
 await fs.mkdir(target,{recursive:true});
-for(const p of ['preview-v12','preview-v11','modules/quality','modules/protocol']){
+for(const p of ['preview-v12','preview-v11','modules/quality','modules/protocol','modules/labs','modules/templates']){
  const dest=path.join(target,p);
  await fs.mkdir(path.dirname(dest),{recursive:true});
  await fs.cp('site/'+p,dest,{recursive:true,filter:src=>!src.endsWith('.md')&&!src.endsWith('punctuation-lab.html')});

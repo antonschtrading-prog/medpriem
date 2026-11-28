@@ -1,0 +1,10 @@
+import {chromium,webkit} from 'playwright';
+import assert from 'node:assert/strict';
+const name=process.env.BROWSER||'chromium',browser=await (name==='webkit'?webkit:chromium).launch();
+const timer=setTimeout(()=>process.exit(124),480000);
+try{const page=await browser.newPage();const workers=[],writes=[];page.on('worker',w=>workers.push(w.url()));page.on('request',r=>{if(r.postDataBuffer()?.length)writes.push(r.url());});
+await page.goto('http://127.0.0.1:8765/preview-v12/?mode=labs');await page.locator('#audio').setInputFiles('/tmp/lab-dictation.wav');await page.locator('#consent').check();await page.locator('#start').click();
+await page.waitForFunction(()=>document.querySelector('#stop').disabled&&/Расшифровка завершена|Дополнительная обработка завершена|Ошибка:/.test(document.querySelector('#status').textContent),{},{timeout:450000});
+const r=await page.evaluate(async()=>{const {loadCheckpoint}=await import('./benchmark-storage.js');const {extractLabs}=await import('../modules/labs/extract.js');const report=await loadCheckpoint('labs');return {report,candidates:extractLabs(report.rows)};});
+assert.equal(r.report.status,'complete');assert.equal(r.report.mode,'labs');assert.equal(r.report.diarizationSkipped,'single-speaker-labs');assert.equal(r.report.rows.length,r.report.ranges.length);assert.ok(r.report.rows.every(x=>x.review?.status==='compared'));assert.ok(r.report.rows.some(x=>x.text.trim()));assert.ok(!workers.some(u=>u.includes('diarization-worker')));assert.deepEqual(writes,[]);
+const expected=[['hemoglobin','123','г/л'],['glucose','5.6','ммоль/л'],['ferritin','12','нг/мл']];const exact=expected.filter(([a,v,u])=>r.candidates.some(c=>c.analyte===a&&c.value===v&&c.unit===u)).length;console.log('LAB_AUDIO_METRICS',JSON.stringify({browser:name,expected,exact,rows:r.report.rows.map(x=>({text:x.text,alternate:x.review.alternate})),candidates:r.candidates,stages:r.report.timing,clinicalAccuracy:'not established; synthetic speech only'}));}finally{clearTimeout(timer);await browser.close();}

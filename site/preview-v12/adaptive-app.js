@@ -7,9 +7,12 @@ import {loadCheckpoint,saveCheckpoint,clearCheckpoint,fingerprint} from './bench
 import {downloadText,cleanFilename} from './exports.js';
 const $=id=>document.getElementById(id);
 let report=null,abort=null,ready=false,url=null;
+const mode=new URLSearchParams(location.search).get('mode')==='labs'?'labs':'consultation';
+if(mode==='labs'){document.title='МедПриём — анализы';document.querySelector('.hero h2').textContent='Аудиозапись анализов → показатели';document.querySelector('.hero p').textContent='Два прохода распознавания, без разделения голосов. Только надиктованные результаты.';}
+
 const status=t=>{$('status').textContent=t;};
 const policy=runtimePolicy({isolated:crossOriginIsolated,cores:navigator.hardwareConcurrency,memory:navigator.deviceMemory});
-function actions(){const busy=!!abort;$('start').disabled=!ready||busy||!$('audio').files.length||!$('consent').checked||report?.status==='complete';$('start').textContent=report?'Продолжить':'Начать расшифровку';$('stop').disabled=!busy;$('reset').disabled=!ready||busy||!report;$('audio').disabled=busy;$('consent').disabled=busy;$('txt').disabled=!report?.rows?.length;$('json').disabled=!report;}
+function actions(){const busy=!!abort;$('start').disabled=!ready||busy||!$('audio').files.length||!$('consent').checked||report?.status==='complete'||!!(report&&((report.mode??'consultation')!==mode));$('start').textContent=report?'Продолжить':'Начать расшифровку';$('stop').disabled=!busy;$('reset').disabled=!ready||busy||!report;$('audio').disabled=busy;$('consent').disabled=busy;$('txt').disabled=!report?.rows?.length;$('json').disabled=!report;}
 function render(){
  $('result').value=report?displayTranscript(report):'';
  $('metrics').textContent=report?Object.entries(report.timing??{}).map(([k,v])=>k+': '+(v/1000).toFixed(1)+' с').join(' · ')+' · WASM '+policy.threads+' поток(а)':'';
@@ -37,11 +40,12 @@ async function launch(){
  if(abort||!$('consent').checked||!$('audio').files.length)return;
  abort=new AbortController();const signal=abort.signal;let matched=false;actions();
  try{
-  report=await loadCheckpoint()??null;const f=$('audio').files[0],bytes=await f.arrayBuffer(),hash=await fingerprint(bytes);
+  report=await loadCheckpoint(mode)??null;const f=$('audio').files[0],bytes=await f.arrayBuffer(),hash=await fingerprint(bytes);
+  if(report&&((report.mode??'consultation')!==mode)){status('Сохранена запись другого режима. Скачайте JSON и удалите её явно перед сменой режима.');return;}
   if(report&&report.fileHash!==hash){status('Другой файл. Удалите сохранённое испытание явно или выберите исходную запись.');return;}
   if(report?.status==='complete'){status('Расшифровка уже завершена.');return;}
   matched=true;
-  report??={schema:1,version:'1.2',file:f.name,fileHash:hash,rows:[],timing:{},turns:[],status:'running'};
+  report??={schema:1,version:'1.2',mode,file:f.name,fileHash:hash,rows:[],timing:{},turns:[],status:'running'};
   await persist();status('Подготовка звука');let decoded;const t=performance.now(),ctx=new AudioContext({sampleRate:16000});
   try{decoded=await ctx.decodeAudioData(bytes);}finally{await ctx.close();}
   const duration=validateAudioBuffer(decoded);if(report.duration&&Math.abs(report.duration-duration)>.05)throw Error('Длительность исходного файла изменилась');report.duration=duration;
@@ -61,7 +65,7 @@ $('audio').onchange=()=>{if(url)URL.revokeObjectURL(url);url=$('audio').files.le
 $('consent').onchange=actions;
 $('start').onclick=async()=>{if(abort)return;try{if(navigator.locks){await navigator.locks.request('medpriem-adaptive-v12',{ifAvailable:true},async lock=>{if(lock)await launch();else status('Обработка уже идёт в другой вкладке.');});}else await launch();}catch(e){status(e.message);}};
 $('stop').onclick=()=>abort?.abort();
-$('reset').onclick=async()=>{if(abort||!confirm('Удалить сохранённую расшифровку?'))return;try{const clear=async()=>{await clearCheckpoint();report=null;$('storage').textContent='Удалено';status('Выберите запись.');render();};if(navigator.locks)await navigator.locks.request('medpriem-adaptive-v12',{ifAvailable:true},async lock=>{if(lock)await clear();else status('Другая вкладка обрабатывает запись.');});else await clear();}catch(e){status(e.message);}};
-$('txt').onclick=()=>downloadText((report.status==='complete'?'':'НЕПОЛНАЯ ОБРАБОТКА\n\n')+displayTranscript(report),cleanFilename(report.file)+'_dialogue.txt');
-$('json').onclick=()=>downloadText(JSON.stringify(report,null,2),cleanFilename(report.file)+'_v12.json');
-(async()=>{try{report=await loadCheckpoint()??null;ready=true;if(report){status('Сохранённая расшифровка восстановлена. Для продолжения выберите тот же файл.');$('storage').textContent='Восстановлено '+report.rows.length+' фрагментов';}else status('Выберите аудиозапись.');try{await navigator.storage?.persist?.();}catch{}}catch(e){status('Локальное хранилище недоступно: '+e.message);}render();})();
+$('reset').onclick=async()=>{if(abort||!confirm('Удалить сохранённую расшифровку?'))return;try{const clear=async()=>{await clearCheckpoint(mode);report=null;$('storage').textContent='Удалено';status('Выберите запись.');render();};if(navigator.locks)await navigator.locks.request('medpriem-adaptive-v12',{ifAvailable:true},async lock=>{if(lock)await clear();else status('Другая вкладка обрабатывает запись.');});else await clear();}catch(e){status(e.message);}};
+$('txt').onclick=()=>downloadText((report.status==='complete'?'':'НЕПОЛНАЯ ОБРАБОТКА\n\n')+displayTranscript(report),cleanFilename(report.file)+(mode==='labs'?'_labs.txt':'_dialogue.txt'));
+$('json').onclick=()=>downloadText(JSON.stringify(report,null,2),cleanFilename(report.file)+(mode==='labs'?'_labs.json':'_v12.json'));
+(async()=>{try{report=await loadCheckpoint(mode)??null;ready=true;if(report){status((report.mode??'consultation')!==mode?'Сохранена запись другого режима. Скачайте JSON и удалите её явно перед сменой режима.':'Сохранённая расшифровка восстановлена. Для продолжения выберите тот же файл.');$('storage').textContent='Восстановлено '+report.rows.length+' фрагментов';}else status('Выберите аудиозапись.');try{await navigator.storage?.persist?.();}catch{}}catch(e){status('Локальное хранилище недоступно: '+e.message);}render();})();

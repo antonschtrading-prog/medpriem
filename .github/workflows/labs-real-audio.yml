@@ -1,0 +1,35 @@
+name: MedPriem synthetic lab dictation real inference
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/labs-real-audio.mjs'
+      - '.github/workflows/labs-real-audio.yml'
+      - 'site/modules/labs/**'
+      - 'site/preview-v12/**'
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: true
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.58.2
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: sudo apt-get update && sudo apt-get install -y espeak-ng ffmpeg
+      - run: |
+          espeak-ng -v ru -s 135 -w /tmp/labs-source.wav 'Гемоглобин сто двадцать три грамма на литр. Глюкоза пять целых шесть десятых миллимоль на литр. Ферритин двенадцать нанограмм на миллилитр.'
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/labs-source.wav -ar 16000 -ac 1 /tmp/lab-dictation.wav
+          python3 -m http.server 8765 --directory site >/tmp/medpriem-http.log 2>&1 &
+          sleep 1
+          node scripts/labs-real-audio.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
