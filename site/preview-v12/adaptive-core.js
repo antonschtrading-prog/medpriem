@@ -57,6 +57,7 @@ export function displayTranscript(report){
  return raw.split('\n\n').map(line=>line.replace(/^(\[[^\]]+\]\s+(?:Говорящий[^:]*:\s*)?)(.*)$/u,(_,prefix,body)=>prefix+minimalFormat(body))).join('\n\n');
 }
 export async function runAdaptive({report,pcm,createEngine,diarize,save,notify=()=>{},signal,clock=()=>performance.now()}){
+ const mode=report.mode??'consultation';if(!['consultation','labs'].includes(mode))throw Error('Unknown processing mode');
  const check=()=>{if(signal?.aborted)throw new DOMException('Остановлено','AbortError');};
  const measure=async(stage,fn)=>{const t=clock();try{return await fn();}finally{report.timing[stage]=(report.timing[stage]??0)+clock()-t;}};
  report.rows??=[];report.timing??={};report.warnings??=[];report.status='running';
@@ -72,7 +73,7 @@ export async function runAdaptive({report,pcm,createEngine,diarize,save,notify=(
     await save(report);
    }}finally{engine.close();engine=null;}
   });
-  const plan=reviewPlan(report.rows,report.ranges);report.reviewDeferred=plan.deferred;report.reviewSelected=plan.selected.map(j=>j.index);
+  const plan=mode==='labs'?{selected:report.rows.map((r,index)=>({index,reasons:['проверка показателей анализов'],window:recognitionWindow(report.ranges,index)})),deferred:[]}:reviewPlan(report.rows,report.ranges);report.reviewDeferred=plan.deferred;report.reviewSelected=plan.selected.map(j=>j.index);
   await save(report);
   await measure('review',async()=>{
    const jobs=plan.selected.filter(j=>report.rows[j.index].review?.status!=='compared');
@@ -86,7 +87,8 @@ export async function runAdaptive({report,pcm,createEngine,diarize,save,notify=(
    }}finally{engine.close();engine=null;}
   });
   check();
-  if(!report.diarizationDone){
+  if(mode==='labs'){report.turns=[];report.diarizationSkipped='single-speaker-labs';delete report.diarizationDone;delete report.diarizationError;await save(report);}
+  else if(!report.diarizationDone){
    await measure('diarization',async()=>{
     notify('Разделение голосов',0,1);
     try{report.turns=await diarize(pcm);check();if(!report.turns.length)throw Error('Голосовые интервалы не найдены');report.diarizationDone=true;delete report.diarizationError;}
@@ -94,7 +96,7 @@ export async function runAdaptive({report,pcm,createEngine,diarize,save,notify=(
    });
    await save(report);
   }
-  report.status=report.diarizationDone&&plan.selected.every(j=>report.rows[j.index].review?.status==='compared')?'complete':'partial';
+  report.status=(mode==='labs'||report.diarizationDone)&&plan.selected.every(j=>report.rows[j.index].review?.status==='compared')?'complete':'partial';
  }finally{engine?.close();}
  return report;
 }
