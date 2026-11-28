@@ -32,12 +32,12 @@ const dict=Object.entries(aliases).flatMap(([id,aa])=>aa.map(alias=>({id,alias})
 const re=new RegExp('(?<![\\p{L}\\p{N}])(?:'+dict.map(x=>escaped(x.alias)).join('|')+')(?![\\p{L}\\p{N}])','giu');
 function parseTail(raw){
  const s=raw.trim().replace(/^[:=]\s*/u,'').replace(/[;.!?]+$/u,'').trim().toLowerCase().replace(/ё/g,'е');
- if(!s||/\b(?:не|нет)\b/u.test(s))return {value:null,unit:null};
+ if(!s||/(?:^|\s)(?:не|нет)(?:$|\s)/u.test(s))return {value:null,unit:null};
  const direct=parseNumber(s);if(direct!==null)return {value:direct,unit:null};
- const candidates=[];
+ const candidates=new Map();
  for(let i=1;i<s.length;i++){if(!/\s/u.test(s[i])&&s[i]!=='%')continue;
- const v=parseNumber(s.slice(0,i));if(v===null)continue;const u=s.slice(i).trim();for(const [unit,p] of units)if(p.test(u))candidates.push({value:v,unit});}
- return candidates.length===1?candidates[0]:{value:null,unit:null};
+ const v=parseNumber(s.slice(0,i));if(v===null)continue;const u=s.slice(i).trim();for(const [unit,p] of units)if(p.test(u))candidates.set(v+'|'+unit,{value:v,unit});}
+ return candidates.size===1?[...candidates.values()][0]:{value:null,unit:null};
 }
 export function extractRow(text){
  const raw=String(text);const matches=[...raw.matchAll(re)];
