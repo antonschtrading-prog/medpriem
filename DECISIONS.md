@@ -24,3 +24,5 @@
 15. 1.2 approved: one-click cross-platform workflow, no specific hardware requirement. Primary RNNT and selective E2E RNNT verification; no automatic critical fact substitutions. Keep 1.1.1 rollback and experimental benchmark; hybrid research separate. Review cap 25% is experimental and may miss errors, deferred cues shown.
 
 16. 28.11.2026: user approved publication of quality/protocol update independently of unstable 1.3 acceleration. Use published 1.2 ASR, optional separate punctuation with conservative .9 gate, medical disagreements as flags, manual source-linked draft, DOCX. Joint browser gate before publishing; do not imply clinical validation or actual iPhone stability.
+
+17. 29.11.2026: continue primary app independently of Hybrid; prioritize audio-file workflow, no streaming microphone for now. Separate lab audio mode with full second-pass review, no diarization; human confirmation of laboratory values and units; actual document formats await supplied templates. Keep 1.2.1 live until integrated tests pass.
